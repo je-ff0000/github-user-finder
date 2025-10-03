@@ -54,16 +54,61 @@ async function searchUser(){
 }
 
 async function fetchRepositories(reposUrl){
-    reposContainer.innerHTML = '<div class="loading-repos">Loading repositories</div>'
+    reposContainer.innerHTML = '<div class="loading-repos">Loading repositories...</div>'
 
     try{
-        const response = await fetch(reposUrl);
+        const response = await fetch(reposUrl + "?per_page=6");
         const repos = await response.json();
         displayRepos(repos);
     }
-    catch{
-        
+    catch(error){
+        reposContainer.innerHTML = `<div class="no-repos">${error.message}</div>`;
     }
+}
+
+function displayRepos(repos){
+    if(repos.length === 0){
+        reposContainer.innerHTML = '<div class="no-repos">No repositories found</div>';
+        return;
+    }
+
+    reposContainer.innerHTML = "";
+
+    repos.forEach( repo => {
+        const repoCard = document.createElement("div");
+        repoCard.className = "repo-card";
+
+        const updatedAt = formateDate(repo.updated_at);
+
+        repoCard.innerHTML = `
+      <a href="${repo.html_url}" target="_blank" class="repo-name">
+        <i class="fas fa-code-branch"></i> ${repo.name}
+      </a>
+      <p class="repo-description">${repo.description || "No description available"}</p>
+      <div class="repo-meta">
+        ${
+          repo.language
+            ? `
+          <div class="repo-meta-item">
+            <i class="fas fa-circle"></i> ${repo.language}
+          </div>
+        `
+            : ""
+        }
+        <div class="repo-meta-item">
+          <i class="fas fa-star"></i> ${repo.stargazers_count}
+        </div>
+        <div class="repo-meta-item">
+          <i class="fas fa-code-fork"></i> ${repo.forks_count}
+        </div>
+        <div class="repo-meta-item">
+          <i class="fas fa-history"></i> ${updatedAt}
+        </div>
+      </div>
+    `;
+
+    reposContainer.appendChild(repoCard);
+    })
 }
 
 function displayUserData(user){
